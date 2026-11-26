@@ -44,7 +44,7 @@ export default function TriageBox() {
         description: `Problema semnalata: ${text}\n\nEstimare AI: ${result.estimated_hours} ore\nMotivare AI: ${result.reason}`,
         status: 'de_facut',
         priority: result.priority,
-        project_id: null,
+        project_id: 1,
       })
       setSavedMsg('✅ Tichetul a fost salvat în baza de date! Îl poți vedea în pagina „Sarcini”.')
     } catch (err) {
