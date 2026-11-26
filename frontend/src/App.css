@@ -212,3 +212,18 @@ button:disabled {
 .subtasks {
   padding-left: 36px;
 }
+
+/* --- Completari Cucos Bianca 26.11.2026 --- */
+:root {
+  background: linear-gradient(135deg, #7497d0 0%, #f5f7fa 100%);
+  min-height: 100vh;
+}
+
+.header {
+  background: #2665d1;
+}
+
+.card {
+  border-radius: 12px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+}
