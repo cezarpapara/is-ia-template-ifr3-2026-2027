@@ -57,7 +57,7 @@ export const api = {
   createProject: (project) =>
     request('/api/projects', { method: 'POST', body: JSON.stringify(project) }),
 
-  // GET /api/tasks?project_id=&status=
+  // GET /api/tasks?project_id=&status=&order=
   getTasks: (filters = {}) => request(`/api/tasks${queryString(filters)}`),
 
   // GET /api/tasks/{id}
@@ -83,10 +83,9 @@ export const api = {
 
   // POST /api/ai/tasks/{id}/subtasks
   suggestSubtasks: (taskId) => request(`/api/ai/tasks/${taskId}/subtasks`, { method: 'POST' }),
+
   // POST /api/ai/triage ---- 23.10.2026
-  triage: (text) => request('/api/ai/triage', {method: 'POST', body: JSON.stringify({ text }),}),
-  // POST /api/ai/triage ---- 23.10.2026
-  triage: (text) => request('/api/ai/triage', {method: 'POST', body: JSON.stringify({ text }),}),
+  triage: (text) => request('/api/ai/triage', { method: 'POST', body: JSON.stringify({ text }) }),
 }
 
 // Textele afisate pentru statusuri si prioritati

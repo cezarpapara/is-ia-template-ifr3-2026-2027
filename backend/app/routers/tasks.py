@@ -1,3 +1,5 @@
+from typing import Literal
+
 from fastapi import APIRouter, Depends, HTTPException, Response
 from sqlalchemy import select
 from sqlalchemy.orm import Session
@@ -22,10 +24,17 @@ def check_project_exists(project_id: int, db: Session) -> None:
         raise HTTPException(status_code=404, detail=f"Proiectul {project_id} nu exista.")
 
 
-# GET /api/tasks?project_id=1&status=de_facut - lista sarcinilor (filtrele sunt optionale)
+# GET /api/tasks?project_id=1&status=de_facut&order=desc - lista sarcinilor --27.11.2026
 @router.get("", response_model=list[TaskRead])
-def list_tasks(project_id: int | None = None, status: TaskStatus | None = None, db: Session = Depends(get_db)):
-    query = select(Task).order_by(Task.id)
+def list_tasks(
+    project_id: int | None = None,
+    status: TaskStatus | None = None,
+    order: Literal["desc", "asc"] = "desc",
+    db: Session = Depends(get_db),
+):
+    order_column = Task.created_at.desc() if order == "desc" else Task.created_at.asc()
+    query = select(Task).order_by(order_column, Task.id.desc())
+
     if project_id is not None:
         query = query.where(Task.project_id == project_id)
     if status is not None:

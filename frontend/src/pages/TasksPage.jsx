@@ -3,19 +3,30 @@ import { api, PRIORITIES, STATUSES } from '../api.js'
 
 const emptyForm = { title: '', project_id: '', priority: '2' }
 
-// Pagina Sarcini: filtrare, adaugare, schimbarea statusului si stergere
+function formatCreatedAt(dateValue) {
+  if (!dateValue) return '-'
+  return new Date(dateValue).toLocaleString('ro-RO', {
+    day: '2-digit',
+    month: '2-digit',
+    year: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+  })
+}
+
+// Pagina Sarcini: filtrare, sortare dupa data, adaugare, schimbarea statusului si stergere  -27.11.206
 function TasksPage() {
   const [projects, setProjects] = useState([])
   const [tasks, setTasks] = useState([])
-  const [filters, setFilters] = useState({ project_id: '', status: '' })
+  const [filters, setFilters] = useState({ project_id: '', status: '', order: 'desc' })
   const [form, setForm] = useState(emptyForm)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState(null)
 
-  // GET /api/tasks cu filtrele alese
-  function loadTasks() {
+  // GET /api/tasks cu filtrele si ordinea alese
+  function loadTasks(currentFilters = filters) {
     setLoading(true)
-    api.getTasks(filters)
+    api.getTasks(currentFilters)
       .then((data) => {
         setTasks(data)
         setError(null)
@@ -31,9 +42,9 @@ function TasksPage() {
       .catch((err) => setError(err.message))
   }, [])
 
-  // Lista se reincarca de fiecare data cand se schimba un filtru
+  // Lista se reincarca de fiecare data cand se schimba un filtru sau ordinea
   useEffect(() => {
-    loadTasks()
+    loadTasks(filters)
   }, [filters])
 
   function projectName(id) {
@@ -42,6 +53,10 @@ function TasksPage() {
 
   function handleFilterChange(event) {
     setFilters({ ...filters, [event.target.name]: event.target.value })
+  }
+
+  function handleOrderChange(order) {
+    setFilters({ ...filters, order })
   }
 
   function handleFormChange(event) {
@@ -58,7 +73,7 @@ function TasksPage() {
         priority: Number(form.priority),
       })
       setForm(emptyForm)
-      loadTasks()
+      loadTasks(filters)
     } catch (err) {
       setError(err.message)
     }
@@ -68,7 +83,7 @@ function TasksPage() {
   async function handleStatusChange(task, status) {
     try {
       await api.updateTask(task.id, { status })
-      loadTasks()
+      loadTasks(filters)
     } catch (err) {
       setError(err.message)
     }
@@ -81,7 +96,7 @@ function TasksPage() {
     }
     try {
       await api.deleteTask(task.id)
-      loadTasks()
+      loadTasks(filters)
     } catch (err) {
       setError(err.message)
     }
@@ -128,6 +143,23 @@ function TasksPage() {
               <option key={value} value={value}>{label}</option>
             ))}
           </select>
+
+          <div className="sort-buttons" style={{ display: 'flex', gap: '8px' }}>
+            <button
+              type="button"
+              onClick={() => handleOrderChange('desc')}
+              aria-pressed={filters.order === 'desc'}
+            >
+              Cele mai noi
+            </button>
+            <button
+              type="button"
+              onClick={() => handleOrderChange('asc')}
+              aria-pressed={filters.order === 'asc'}
+            >
+              Cele mai vechi
+            </button>
+          </div>
         </div>
 
         {loading && <p className="muted">Se incarca...</p>}
@@ -142,6 +174,7 @@ function TasksPage() {
                 <th>Proiect</th>
                 <th>Prioritate</th>
                 <th>Status</th>
+                <th>Creat la</th>
                 <th></th>
               </tr>
             </thead>
@@ -158,6 +191,7 @@ function TasksPage() {
                       ))}
                     </select>
                   </td>
+                  <td>{formatCreatedAt(task.created_at)}</td>
                   <td>
                     <button className="button-danger" onClick={() => handleDelete(task)}>Sterge</button>
                   </td>
