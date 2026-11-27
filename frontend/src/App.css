@@ -61,6 +61,11 @@ h1 {
   margin: 16px 0;
 }
 
+.card select {
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
 code {
   background: #f0f4f8;
   padding: 2px 6px;

@@ -104,38 +104,59 @@ def parse_subtasks(answer: str) -> list[str]:
     return subtasks[:5]
 
 
-
-
 #--23.10.2026--
-import json
 
-#---Instructiune  Ollama---
+#---Instructiune Ollama---
 TRIAGE_PROMPT = (
-    "Esti un asistent de triaj software. Analizeaza textul si raspunde numai cu un JSON de forma:\n"
-    '{"priority": 2, "category": "backend", "estimated_hours": 4, "summary": "rezumat scurt", "reason": "motivul"}'
+    "Esti un asistent de triaj software. Raspunde DOAR cu JSON valid in romana.\n"
+    "Exemplu:\n"
+    'Tichet: "Butonul de login nu merge pe mobil"\n'
+    '{"priority": 2, "category": "frontend", "estimated_hours": 2, "summary": "Buton login nefunctional pe mobil", "reason": "Blocheaza accesul utilizatorilor de pe telefon, dar aplicatia functioneaza pe desktop."}\n\n'
+    "Acum analizeaza tichetul urmator si foloseste exact aceeasi structura, cu summary scurt si reason diferit (incepe cu 'Afecteaza' sau 'Necesita'):"
 )
 
 #---Endpoint-ul - adresa la care raspunde serverul---
 @router.post("/triage", response_model=TriageResponse)
 def ai_triage(data: TriageRequest):
 
-#---Model---
+    #---Model---
     messages = [
         {"role": "system", "content": TRIAGE_PROMPT},
         {"role": "user", "content": data.text},
     ]
 
-#---Trimitem la Ollama/raspuns in JSON---
+    #---Trimitem la Ollama/raspuns in JSON---
     try:
         answer = llm.chat(messages, json_format=True)
     except llm.LLMError as error:
         raise HTTPException(status_code=503, detail=str(error))
 
-#---Transformam textul primit intr un dictionar de date
+    #---Transformam textul primit intr un dictionar de date
     try:
         result = json.loads(answer)
     except Exception:
         raise HTTPException(status_code=502, detail="Nu avem raspuns in format JSON valid.")
 
-#---Trimitem rezultatul inapoi
+    priority = 2
+    if "priority" in result:
+        try:
+            priority = max(1, min(3, int(result["priority"])))
+        except (TypeError, ValueError):
+            priority = 2
+    result["priority"] = priority
+
+    category = str(result.get("category") or "backend").strip()
+    result["category"] = category
+
+    summary = str(result.get("summary") or "").strip()
+    reason = str(result.get("reason") or "").strip()
+
+    if not reason or reason.lower() == summary.lower():
+        reason = (
+            f"Incadrare automata la categoria {category} "
+            f"cu prioritate {priority} in functie de impact."
+        )
+    result["reason"] = reason
+
+    #---Trimitem rezultatul inapoi
     return TriageResponse(model=settings.ollama_model, **result)
