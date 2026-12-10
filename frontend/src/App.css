@@ -37,6 +37,19 @@ body {
   font-weight: 600;
 }
 
+.theme-toggle {
+  margin-left: auto;
+  background: rgba(255, 255, 255, 0.16);
+  color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  padding: 6px 12px;
+  font-size: 0.9rem;
+}
+
+.theme-toggle:hover {
+  background: rgba(255, 255, 255, 0.26);
+}
+
 /* Continutul paginii */
 .container {
   max-width: 900px;
@@ -218,7 +231,7 @@ button:disabled {
   padding-left: 36px;
 }
 
-/* --- Completari Cucos Bianca 26.11.2026 --- */
+/* Completari 26.11.2026 */
 :root {
   background: linear-gradient(135deg, #7497d0 0%, #f5f7fa 100%);
   min-height: 100vh;
@@ -231,4 +244,78 @@ button:disabled {
 .card {
   border-radius: 12px;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+}
+
+/* Completare Dark Mode 10.12.2026 */
+:root[data-theme='dark'] {
+  color: #e2e8f0;
+  background: linear-gradient(135deg, #0b1120 0%, #1e293b 100%);
+}
+
+[data-theme='dark'] .header {
+  background: #0f172a;
+  border-bottom: 1px solid #334155;
+}
+
+[data-theme='dark'] .subtitle,
+[data-theme='dark'] .muted {
+  color: #94a3b8;
+}
+
+[data-theme='dark'] .card {
+  background: #1e293b;
+  border-color: #334155;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+}
+
+[data-theme='dark'] code,
+[data-theme='dark'] .answer {
+  background: #0f172a;
+  color: #e2e8f0;
+}
+
+[data-theme='dark'] th,
+[data-theme='dark'] td {
+  border-bottom-color: #334155;
+}
+
+[data-theme='dark'] input,
+[data-theme='dark'] select,
+[data-theme='dark'] textarea {
+  background: #0f172a;
+  color: #f1f5f9;
+  border-color: #475569;
+}
+
+[data-theme='dark'] .button-secondary {
+  background: #334155;
+  color: #f1f5f9;
+  border-color: #475569;
+}
+
+[data-theme='dark'] .status-ok {
+  background: #133929;
+  border-color: #2f855a;
+  color: #d1fae5;
+}
+
+[data-theme='dark'] .status-error {
+  background: #451a1d;
+  border-color: #c53030;
+  color: #fee2e2;
+}
+
+[data-theme='dark'] .priority-1 {
+  background: #133929;
+  color: #a7f3d0;
+}
+
+[data-theme='dark'] .priority-2 {
+  background: #423315;
+  color: #fde68a;
+}
+
+[data-theme='dark'] .priority-3 {
+  background: #451a1d;
+  color: #fecaca;
 }
