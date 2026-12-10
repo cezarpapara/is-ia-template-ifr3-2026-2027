@@ -1,5 +1,5 @@
 Aplicatia citeste anuntul de angajare si extrage informatiile relevante despre un anumit anunt de angajare.
-Informatiile relevante sunt (ordonate in nici o ordine):
+Programul extrage urmatoarele informatii:
 - Titlul job-ului
 - Limbi straine cunoscute
 - Experienta necesara
