@@ -80,3 +80,37 @@ class ChatResponse(BaseModel):
 class SubtasksResponse(BaseModel):
     task_id: int
     subtasks: list[str]
+
+
+class JobExtractRequest(BaseModel):
+    text: str = Field(
+        ...,
+        min_length=20,
+        max_length=10000,
+        description="Textul anuntului de angajare",
+    )
+
+# class JobExtractResponse(BaseModel):
+#     rol: str | None = None
+#     companie: str | None = None
+#     tehnologii: list[str] = Field(default_factory=list)
+#     limbi_straine: list[str] = Field(default_factory=list)
+#     tip_program: Literal["full-time", "part-time", "internship", "necunoscut"] = "necunoscut"
+#     mod_lucru: Literal["remote", "hybrid", "onsite", "necunoscut"] = "necunoscut"
+#     experienta_ani: int | float | None = None
+#     salariu_mentionat: bool = False
+
+class JobExtractResponse(BaseModel):
+    # Cele mai importante
+    rol: str | None = None
+    limbi_straine: list[str] = Field(default_factory=list)
+    experienta_ani: int | float | None = None
+    tehnologii: list[str] = Field(default_factory=list)
+
+    mod_lucru: Literal["remote", "hybrid", "onsite", "necunoscut"] = "necunoscut"
+    tip_program: Literal["full-time", "part-time", "internship", "necunoscut"] = "necunoscut"
+
+    responsabilitati: list[str] = Field(default_factory=list)
+
+    companie: str | None = None
+    salariu_mentionat: bool = False

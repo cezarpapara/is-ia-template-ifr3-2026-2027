@@ -83,6 +83,10 @@ export const api = {
 
   // POST /api/ai/tasks/{id}/subtasks
   suggestSubtasks: (taskId) => request(`/api/ai/tasks/${taskId}/subtasks`, { method: 'POST' }),
+
+  // POST /api/jobs/extract
+  extractJob: (text) =>
+    request('/api/jobs/extract', { method: 'POST', body: JSON.stringify({ text }) }),
 }
 
 // Textele afisate pentru statusuri si prioritati
@@ -97,3 +101,4 @@ export const PRIORITIES = {
   2: 'Medie',
   3: 'Mare',
 }
+
