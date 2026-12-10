@@ -1,4 +1,5 @@
 import json
+import re
 from pydantic import ValidationError
 
 from app.schemas import JobExtractResponse
@@ -9,28 +10,53 @@ Raspunde EXCLUSIV cu un obiect JSON valid, fara explicatii suplimentare.
 
 Reguli stricte pentru campuri:
 - "rol": titlul postului (string sau null)
-- "companie": numele companiei angajatoare (string sau null; NU pune tehnologii sau orase)
-- "tehnologii": lista de tehnologii, limbaje de programare, framework-uri si unelte mentionate (lista de string-uri; NU include limbi straine umane aici)
+- "companie": numele companiei angajatoare (string sau null). Pune null daca numele companiei nu este mentionat explicit. NU pune tehnologii, orase sau nume de echipe/departamente (ex: "our Professional Services team", "our engineering team").
+- "tehnologii": lista de tehnologii, limbaje de programare, framework-uri, protocoale si unelte mentionate (lista de string-uri; NU include limbi straine umane aici)
 - "limbi_straine": lista limbilor straine umane cerute sau mentionate pentru comunicare (ex: ["Engleza", "Franceza"] sau ["English", "French"]). Daca nu este mentionata nicio limba, pune []. NU include limbaje de programare (Java, SQL etc.).
-- "tip_program": una dintre valorile "full-time", "part-time", "internship", "nespecificat"
-- "mod_lucru": una dintre valorile "onsite", "hybrid", "remote", "nespecificat"
+- "tip_program": una dintre valorile "full-time", "part-time", "internship", "necunoscut"
+- "mod_lucru": una dintre valorile "onsite", "hybrid", "remote", "necunoscut"
 - "responsabilitati": lista scurta (max 6-8 puncte) cu responsabilitatile principale sau sarcinile concrete de la job (ex: "Develop, maintain, and document software components based on functional and technical specifications"). Pune [] daca nu sunt mentionate.
-- "experienta_ani": numar intreg (integer) reprezentand numarul minim de ani de experienta totala ceruti in text (cauta expresii ca "Minimum X years", "at least X years", "X+ years", "minim X ani").
+- "experienta_ani": numar intreg JSON (integer, EX: 3, FARA ghilimele si FARA semnul "+", niciodata "3+" sau "3 ani") reprezentand numarul minim de ani de experienta totala ceruti in text (cauta expresii ca "Minimum X years", "at least X years", "X+ years", "minim X ani").
   Reguli pentru "experienta_ani":
-  * Verifica tot textul (inclusiv sectiunea Profile/Requirements), chiar daca in titlu scrie "Junior" sau "Entry-level".
-  * Daca sunt mentionate doua praguri (ex: "Minimum 2 years of overall IT experience, including at least 1 year in Java"), alege experienta minima generala/totala (2).
-  * Pune null DOAR daca nu exista nicio cifra/numar de ani mentionat nicaieri in anunt.
+  - Returneaza STRICT un numar intreg (ex: 0, 1, 3, 5), NU string (nu pune "3+" sau "3 ani").
+  - Verifica tot textul (inclusiv sectiunea Who You Are / Profile / Requirements), chiar daca in titlu scrie "Junior" sau "Middle".
+  - Daca sunt mentionate doua praguri (ex: "Minimum 2 years of overall IT experience, including at least 1 year in Java"), alege experienta minima generala/totala (2).
+  - Daca nu este mentionat niciun numar de ani nicaieri in anunt, pune 0.
 - "salariu_mentionat": boolean JSON strict (true sau false, FARA ghilimele si FARA null).
   Pune true DOAR daca este mentionata explicit remuneratia/salariul candidatului (o suma concreta sau un interval salarial pentru post).
   Pune false daca:
-  * sunt mentionate doar beneficii (tichete de masa, asigurare medicala, bonusuri nespecificate);
-  * apar sume care reprezinta cifra de afaceri/veniturile companiei (ex: "revenues of €22.1 billion");
-  * scrie doar "salariu motivant" sau "se discuta la interviu".
+  - sunt mentionate doar beneficii (tichete de masa, asigurare medicala, bonusuri nespecificate);
+  - apar sume care reprezinta cifra de afaceri/veniturile companiei (ex: "revenues of €22.1 billion");
+  - scrie doar "salariu motivant" sau "se discuta la interviu".
 """
+
 
 def _normalize_parsed(data: object) -> object:
     if not isinstance(data, dict):
         return data
+
+    # Normalizare companie (evita denumiri generice de echipa cand nu exista firma)
+    comp = data.get("companie")
+    if isinstance(comp, str):
+        comp_clean = comp.strip()
+        low_comp = comp_clean.lower()
+        if (
+            not comp_clean
+            or low_comp in ("null", "none", "n/a", "nespecificat", "necunoscut")
+            or low_comp.startswith("our ")
+            or ("team" in low_comp and len(comp_clean.split()) <= 5)
+        ):
+            data["companie"] = None
+        else:
+            data["companie"] = comp_clean
+
+    # Normalizare experienta_ani (daca vine ca string gen "3+" sau "2 ani", extrage primul intreg)
+    exp = data.get("experienta_ani")
+    if isinstance(exp, str):
+        match = re.search(r"\d+", exp)
+        data["experienta_ani"] = int(match.group()) if match else 0
+    elif exp is None or isinstance(exp, bool):
+        data["experienta_ani"] = 0
 
     # Normalizare boolean
     val = data.get("salariu_mentionat")
