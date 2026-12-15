@@ -37,3 +37,17 @@ class Task(Base):
     project_id: Mapped[int] = mapped_column(ForeignKey("project.id", ondelete="CASCADE"))
 
     project: Mapped[Project] = relationship(back_populates="tasks")
+
+#adaugat modelul ExtractedEvent
+class ExtractedEvent(Base):
+    __tablename__ = "extracted_event"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    source_text: Mapped[str] = mapped_column(Text)
+    title: Mapped[str] = mapped_column(String(200))
+    event_date: Mapped[str | None] = mapped_column(String(20), nullable=True)
+    event_time: Mapped[str | None] = mapped_column(String(20), nullable=True)
+    location: Mapped[str | None] = mapped_column(String(200), nullable=True)
+    category: Mapped[str] = mapped_column(String(30), default="altele")
+    model_name: Mapped[str] = mapped_column(String(100))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
