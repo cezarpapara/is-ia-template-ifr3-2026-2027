@@ -6,10 +6,12 @@ from sqlalchemy.orm import Session
 from app.config import settings
 from app.database import get_db
 from app.models import Task
-from app.schemas import AiStatus, ChatRequest, ChatResponse, SubtasksResponse
+from app.schemas import AiStatus, ChatRequest, ChatResponse, SubtasksRequest, SubtasksResponse
 from app.services import llm
 
 router = APIRouter(prefix="/ai", tags=["Inteligenta artificiala"])
+
+DEFAULT_SYSTEM_PROMPT = "Esti un asistent pentru studentii la informatica. Raspunde clar si pe scurt, in limba romana."
 
 
 # GET /api/ai/status - este pornit Ollama? este descarcat modelul?
@@ -32,16 +34,23 @@ def ai_status():
 # POST /api/ai/chat - o intrebare catre model, raspunsul vine ca text
 @router.post("/chat", response_model=ChatResponse)
 def ai_chat(data: ChatRequest):
-    messages = []
-    if data.system:
-        messages.append({"role": "system", "content": data.system})
-    messages.append({"role": "user", "content": data.message})
+    selected_model = data.model or settings.ollama_model
+    system_prompt = data.system or DEFAULT_SYSTEM_PROMPT
+
+    messages = [
+        {"role": "system", "content": system_prompt},
+        {"role": "user", "content": data.message},
+    ]
 
     try:
-        answer = llm.chat(messages)
+        answer = llm.chat(messages, model=selected_model)
     except llm.LLMError as error:
         raise HTTPException(status_code=503, detail=str(error))
-    return ChatResponse(model=settings.ollama_model, answer=answer)
+
+    if not answer or not answer.strip():
+        raise HTTPException(status_code=502, detail="Modelul a returnat un raspuns gol.")
+
+    return ChatResponse(model=selected_model, answer=answer.strip())
 
 
 # Instructiunile pentru model: ce trebuie sa faca si in ce format sa raspunda
@@ -54,11 +63,12 @@ SUBTASKS_PROMPT = (
 
 # POST /api/ai/tasks/{id}/subtasks - modelul propune subsarcini (nu se salveaza in baza de date)
 @router.post("/tasks/{task_id}/subtasks", response_model=SubtasksResponse)
-def ai_subtasks(task_id: int, db: Session = Depends(get_db)):
+def ai_subtasks(task_id: int, data: SubtasksRequest | None = None, db: Session = Depends(get_db)):
     task = db.get(Task, task_id)
     if task is None:
         raise HTTPException(status_code=404, detail=f"Sarcina {task_id} nu exista.")
 
+    selected_model = data.model if (data and data.model) else settings.ollama_model
     text = f"Proiect: {task.project.name}\nSarcina: {task.title}"
     if task.description:
         text += f"\nDescriere: {task.description}"
@@ -68,14 +78,15 @@ def ai_subtasks(task_id: int, db: Session = Depends(get_db)):
     ]
 
     try:
-        answer = llm.chat(messages, json_format=True)
+        answer = llm.chat(messages, model=selected_model, json_format=True)
     except llm.LLMError as error:
         raise HTTPException(status_code=503, detail=str(error))
 
     subtasks = parse_subtasks(answer)
     if not subtasks:
         raise HTTPException(status_code=502, detail="Modelul nu a raspuns in formatul cerut. Incercati din nou.")
-    return SubtasksResponse(task_id=task_id, subtasks=subtasks)
+    return SubtasksResponse(task_id=task_id, model=selected_model, subtasks=subtasks)
+
 
 
 def parse_subtasks(answer: str) -> list[str]:

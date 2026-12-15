@@ -1,7 +1,7 @@
 from datetime import datetime
 from typing import Literal
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 # Schemele Pydantic descriu datele care intra si ies prin API.
 # FastAPI le foloseste pentru validare automata (eroare 422) si pentru Swagger (/docs).
@@ -70,6 +70,14 @@ class AiStatus(BaseModel):
 class ChatRequest(BaseModel):
     message: str = Field(min_length=1, examples=["Ce este o diagrama de clase UML?"])
     system: str | None = Field(default=None, examples=["Raspunde scurt, in limba romana."])
+    model: str | None = Field(default=None, examples=["qwen2.5:1.5b"])
+
+    @field_validator("message")
+    @classmethod
+    def message_not_empty(cls, v: str) -> str:
+        if not v.strip():
+            raise ValueError("Mesajul nu poate fi gol sau format doar din spatii albe.")
+        return v
 
 
 class ChatResponse(BaseModel):
@@ -77,6 +85,12 @@ class ChatResponse(BaseModel):
     answer: str
 
 
+class SubtasksRequest(BaseModel):
+    model: str | None = Field(default=None, examples=["qwen2.5:1.5b"])
+
+
 class SubtasksResponse(BaseModel):
     task_id: int
+    model: str
     subtasks: list[str]
+

@@ -78,11 +78,18 @@ export const api = {
   getAiStatus: () => request('/api/ai/status'),
 
   // POST /api/ai/chat
-  chat: (message, system) =>
-    request('/api/ai/chat', { method: 'POST', body: JSON.stringify({ message, system }) }),
+  chat: (message, system, model) =>
+    request('/api/ai/chat', {
+      method: 'POST',
+      body: JSON.stringify({ message, system, ...(model ? { model } : {}) }),
+    }),
 
   // POST /api/ai/tasks/{id}/subtasks
-  suggestSubtasks: (taskId) => request(`/api/ai/tasks/${taskId}/subtasks`, { method: 'POST' }),
+  suggestSubtasks: (taskId, model) =>
+    request(`/api/ai/tasks/${taskId}/subtasks`, {
+      method: 'POST',
+      body: JSON.stringify(model ? { model } : {}),
+    }),
 }
 
 // Textele afisate pentru statusuri si prioritati

@@ -43,7 +43,12 @@ def list_models() -> list[str]:
     except httpx.HTTPError:
         raise LLMError(_not_running_message())
 
-    return [item["name"] for item in response.json().get("models", [])]
+    try:
+        data = response.json()
+    except ValueError:
+        return []
+
+    return [item["name"] for item in data.get("models", []) if isinstance(item, dict) and "name" in item]
 
 
 def is_downloaded(model: str, models: list[str]) -> bool:
@@ -84,4 +89,18 @@ def chat(messages: list[dict], model: str | None = None, json_format: bool = Fal
             details = response.text
         raise LLMError(f"Ollama a raspuns cu eroarea {response.status_code}: {details}")
 
-    return response.json()["message"]["content"]
+    try:
+        result = response.json()
+    except ValueError:
+        raise LLMError("Ollama a returnat un raspuns JSON invalid.")
+
+    message_obj = result.get("message")
+    if not isinstance(message_obj, dict):
+        raise LLMError("Raspunsul de la Ollama nu contine campul 'message'.")
+
+    content = message_obj.get("content")
+    if content is None:
+        raise LLMError("Raspunsul de la Ollama nu contine campul 'content'.")
+
+    return content
+
