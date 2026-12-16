@@ -95,3 +95,27 @@ class ClassifyResponse(BaseModel):
     category: str
     reason: str
     summary: str
+
+#adaugat
+class EventExtractRequest(BaseModel):
+    text: str = Field(
+        min_length=5,
+        max_length=2000,
+        examples=[
+            "Sedinta de proiect are loc vineri, 18 decembrie 2026, la ora 14:30, in sala C204."
+        ],
+    )
+
+
+class ExtractedEventResponse(BaseModel):
+    id: int
+    source_text: str
+    title: str
+    event_date: str | None = None
+    event_time: str | None = None
+    location: str | None = None
+    category: str
+    model_name: str
+    created_at: datetime
+
+    model_config = {"from_attributes": True}

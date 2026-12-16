@@ -3,7 +3,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import RedirectResponse
 
 from app.config import settings
-from app.routers import ai, health, projects, tasks
+from app.routers import ai, health, projects, tasks, events
 
 # Aplicatia FastAPI. Documentatia interactiva (Swagger) este la http://localhost:8000/docs
 app = FastAPI(
@@ -25,6 +25,7 @@ app.include_router(health.router, prefix="/api")
 app.include_router(projects.router, prefix="/api")
 app.include_router(tasks.router, prefix="/api")
 app.include_router(ai.router, prefix="/api")
+app.include_router(events.router, prefix="/api")
 
 
 # Adresa principala trimite la documentatie
