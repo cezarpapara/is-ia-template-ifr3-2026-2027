@@ -25,7 +25,7 @@ app.include_router(health.router, prefix="/api")
 app.include_router(projects.router, prefix="/api")
 app.include_router(tasks.router, prefix="/api")
 app.include_router(ai.router, prefix="/api")
-app.include_router(events.router, prefix="/api")
+app.include_router(events.router)
 
 
 # Adresa principala trimite la documentatie

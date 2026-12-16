@@ -3,6 +3,7 @@ import HomePage from './pages/HomePage.jsx'
 import TasksPage from './pages/TasksPage.jsx'
 import AssistantPage from './pages/AssistantPage.jsx'
 import './App.css'
+import EventExtractorBox from './components/EventExtractorBox.jsx'
 
 // Structura comuna a tuturor paginilor: meniul de sus + pagina curenta
 function App() {
@@ -14,6 +15,7 @@ function App() {
           <NavLink to="/" end>Acasa</NavLink>
           <NavLink to="/sarcini">Sarcini</NavLink>
           <NavLink to="/asistent">Asistent IA</NavLink>
+          <NavLink to="/extractor">Extractor Evenimente</NavLink>
         </nav>
       </header>
 
@@ -23,6 +25,7 @@ function App() {
           <Route path="/" element={<HomePage />} />
           <Route path="/sarcini" element={<TasksPage />} />
           <Route path="/asistent" element={<AssistantPage />} />
+          <Route path="/extractor" element={<EventExtractorBox />} />
           <Route path="*" element={<p>Pagina nu exista.</p>} />
         </Routes>
       </main>

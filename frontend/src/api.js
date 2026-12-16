@@ -83,6 +83,16 @@ export const api = {
 
   // POST /api/ai/tasks/{id}/subtasks
   suggestSubtasks: (taskId) => request(`/api/ai/tasks/${taskId}/subtasks`, { method: 'POST' }),
+
+// POST /api/events/extract
+  extractEvent: (text) =>
+    request('/api/events/extract', {
+      method: 'POST',
+      body: JSON.stringify({ text }),
+    }),
+
+  // GET /api/events
+  listEvents: () => request('/api/events'),
 }
 
 // Textele afisate pentru statusuri si prioritati

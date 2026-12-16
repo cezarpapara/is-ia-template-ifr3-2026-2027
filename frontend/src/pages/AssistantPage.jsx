@@ -138,6 +138,7 @@ function AssistantPage() {
           </ol>
         )}
       </section>
+      <EventExtractorBox />
     </>
   )
 }
